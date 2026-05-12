@@ -1,14 +1,14 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import '../game_controller.dart';
-import '../widgets/memory_card.dart';
+import '../../viewmodels/game_viewmodel.dart';
+import 'widgets/memory_card.dart';
 
 class GameScreen extends StatelessWidget {
   const GameScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final game = context.watch<GameController>();
+    final game = context.watch<GameViewModel>();
 
     return Scaffold(
       backgroundColor: const Color(0xFF1A1A2E),
@@ -33,7 +33,7 @@ class GameScreen extends StatelessWidget {
 }
 
 class _Header extends StatelessWidget {
-  final GameController game;
+  final GameViewModel game;
   const _Header({required this.game});
 
   @override
@@ -56,7 +56,7 @@ class _Header extends StatelessWidget {
             const SizedBox(width: 24),
             _Stat(label: 'Tempo', value: game.elapsedFormatted),
             const SizedBox(width: 24),
-            _Stat(label: 'Pares', value: '${game.matches}/${8}'),
+            _Stat(label: 'Pares', value: '${game.matches}/${game.cards.length ~/ 2}'),
             const SizedBox(width: 24),
             IconButton(
               onPressed: game.restart,
@@ -95,7 +95,7 @@ class _Stat extends StatelessWidget {
 }
 
 class _Grid extends StatelessWidget {
-  final GameController game;
+  final GameViewModel game;
   const _Grid({required this.game});
 
   @override
@@ -116,7 +116,7 @@ class _Grid extends StatelessWidget {
 }
 
 class _WinBanner extends StatelessWidget {
-  final GameController game;
+  final GameViewModel game;
   const _WinBanner({required this.game});
 
   @override
