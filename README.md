@@ -12,7 +12,7 @@ Desenvolvido em **Flutter** para desktop, com foco em uso para concursos públic
 |------------|--------|------------|
 | Windows | ✅ Suportado | Plataforma principal — build e testes realizados aqui |
 | Linux | 🔧 Compatível | Requer build em máquina Linux com CMake, GTK 3 e Ninja. O `file_picker` exige `zenity` ou `kdialog` instalado |
-| macOS | — Não configurado | Flutter suporta, mas a plataforma ainda não foi adicionada ao projeto |
+| macOS | 🔧 Compatível | Requer build em máquina macOS com Xcode instalado |
 
 ---
 
@@ -86,6 +86,9 @@ flutter run -d windows
 
 # Linux (requer build em máquina Linux)
 flutter run -d linux
+
+# macOS (requer build em máquina macOS com Xcode)
+flutter run -d macos
 ```
 
 ---
