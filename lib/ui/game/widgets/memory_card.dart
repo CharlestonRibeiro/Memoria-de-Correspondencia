@@ -1,12 +1,20 @@
+import 'dart:io';
 import 'dart:math';
 import 'package:flutter/material.dart';
 import '../../../data/models/card_model.dart';
+import 'formatted_text.dart';
 
 class MemoryCard extends StatefulWidget {
   final CardModel card;
   final VoidCallback onTap;
+  final String? Function(String filename)? resolveImagePath;
 
-  const MemoryCard({super.key, required this.card, required this.onTap});
+  const MemoryCard({
+    super.key,
+    required this.card,
+    required this.onTap,
+    this.resolveImagePath,
+  });
 
   @override
   State<MemoryCard> createState() => _MemoryCardState();
@@ -37,12 +45,12 @@ class _MemoryCardState extends State<MemoryCard>
     super.didUpdateWidget(oldWidget);
     final shouldShow = widget.card.isFlipped || widget.card.isMatched;
     if (shouldShow != _showFront) {
-      if (shouldShow) {
-        _controller.forward().then((_) => setState(() => _showFront = true));
-      } else {
-        _controller.reverse().then((_) => setState(() => _showFront = false));
-      }
       _showFront = shouldShow;
+      if (shouldShow) {
+        _controller.forward();
+      } else {
+        _controller.reverse();
+      }
     }
   }
 
@@ -76,16 +84,65 @@ class _MemoryCardState extends State<MemoryCard>
   }
 
   Widget _front() {
+    final filename = widget.card.imageFilename;
+    final imagePath = filename != null ? widget.resolveImagePath?.call(filename) : null;
+
     return _CardFace(
-      color: widget.card.color,
-      child: Icon(widget.card.icon, size: 36, color: Colors.white),
+      color: widget.card.subjectColor,
+      child: Padding(
+        padding: const EdgeInsets.all(8),
+        child: imagePath != null && File(imagePath).existsSync()
+            ? _ImageContent(imagePath: imagePath, content: widget.card.content)
+            : FormattedText(
+                widget.card.content,
+                baseStyle: const TextStyle(color: Colors.white, fontSize: 13),
+              ),
+      ),
     );
   }
 
   Widget _back() {
     return _CardFace(
-      color: const Color(0xFF2D2D3A),
-      child: const Icon(Icons.grid_4x4, size: 32, color: Color(0xFF4A4A5A)),
+      color: widget.card.subjectColor.withValues(alpha: 0.25),
+      border: Border.all(color: widget.card.subjectColor, width: 2),
+      child: Icon(
+        Icons.style_rounded,
+        size: 28,
+        color: widget.card.subjectColor.withValues(alpha: 0.6),
+      ),
+    );
+  }
+}
+
+class _ImageContent extends StatelessWidget {
+  final String imagePath;
+  final String content;
+  const _ImageContent({required this.imagePath, required this.content});
+
+  @override
+  Widget build(BuildContext context) {
+    return Column(
+      mainAxisAlignment: MainAxisAlignment.center,
+      children: [
+        Expanded(
+          child: ClipRRect(
+            borderRadius: BorderRadius.circular(6),
+            child: Image.file(
+              File(imagePath),
+              fit: BoxFit.contain,
+              errorBuilder: (_, __, ___) =>
+                  const Icon(Icons.broken_image_outlined, color: Colors.white54),
+            ),
+          ),
+        ),
+        if (content.isNotEmpty) ...[
+          const SizedBox(height: 4),
+          FormattedText(
+            content,
+            baseStyle: const TextStyle(color: Colors.white70, fontSize: 11),
+          ),
+        ],
+      ],
     );
   }
 }
@@ -93,8 +150,9 @@ class _MemoryCardState extends State<MemoryCard>
 class _CardFace extends StatelessWidget {
   final Color color;
   final Widget child;
+  final BoxBorder? border;
 
-  const _CardFace({required this.color, required this.child});
+  const _CardFace({required this.color, required this.child, this.border});
 
   @override
   Widget build(BuildContext context) {
@@ -102,6 +160,7 @@ class _CardFace extends StatelessWidget {
       decoration: BoxDecoration(
         color: color,
         borderRadius: BorderRadius.circular(12),
+        border: border,
         boxShadow: [
           BoxShadow(
             color: Colors.black.withValues(alpha: 0.25),

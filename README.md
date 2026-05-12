@@ -23,15 +23,15 @@ Desenvolvido em **Flutter** para desktop, com foco em uso para concursos públic
 - [x] Pares corretos permanecem virados no tabuleiro
 - [x] Contador de tentativas (erros e acertos)
 - [x] Cronômetro por partida
-- [ ] Filtrar partida por matéria (escolher qual matéria jogar)
+- [x] Filtrar partida por matéria (escolher qual matéria jogar)
 
 ### Pares personalizados
-- [ ] Criar pares do tipo: pergunta ↔ resposta, termo ↔ definição, artigo ↔ conteúdo, conceito ↔ exemplos
-- [ ] Suporte a texto simples, **negrito**, listas e quebras de linha
-- [ ] Suporte a imagens nas cartas
-- [ ] Ao criar um par, obrigatoriamente vincular a uma matéria
-- [ ] Filtrar a lista de pares por matéria durante a edição
-- [ ] Exibir visualmente a matéria no verso da carta (cor da matéria)
+- [x] Criar pares do tipo: pergunta ↔ resposta, termo ↔ definição, artigo ↔ conteúdo, conceito ↔ exemplos
+- [x] Suporte a texto simples, **negrito**, listas e quebras de linha
+- [x] Suporte a imagens nas cartas
+- [x] Ao criar um par, obrigatoriamente vincular a uma matéria
+- [x] Filtrar a lista de pares por matéria durante a edição
+- [x] Exibir visualmente a matéria no verso da carta (cor da matéria)
 
 ### Matérias
 - [x] Criar matéria com nome, cor e ícone opcionais
@@ -39,15 +39,15 @@ Desenvolvido em **Flutter** para desktop, com foco em uso para concursos públic
 - [x] Excluir matéria — ao excluir, escolher entre excluir os cards junto ou movê-los para outra matéria
 - [x] Listar matérias em ordem alfabética ou por data de criação
 - [x] Exibir contagem de pares por matéria (ex.: `Direito Constitucional → 24 pares`)
-- [ ] A cor da matéria é aplicada no verso de todos os cards pertencentes a ela
+- [x] A cor da matéria é aplicada no verso de todos os cards pertencentes a ela
 
 ### Persistência e portabilidade
 
 O app roda localmente no desktop. Nenhuma conexão com internet é necessária.
 
 - [x] Armazenamento local automático em `Documentos/memoria_correspondencia/data.json`
-- [ ] Exportar toda a base (matérias e pares) para um arquivo `.json` via interface
-- [ ] Importar arquivo `.json` externo — escolher entre **substituir** a base atual ou **mesclar** com o que já existe localmente
+- [x] Exportar toda a base (matérias e pares) para um arquivo `.json` via interface
+- [x] Importar arquivo `.json` externo — escolher entre **substituir** a base atual ou **mesclar** com o que já existe localmente
 
 ---
 

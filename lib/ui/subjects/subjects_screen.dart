@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../../data/models/subject_model.dart';
 import '../../viewmodels/subject_viewmodel.dart';
+import 'subject_detail_screen.dart';
 import 'subject_form_screen.dart';
 
 class SubjectsScreen extends StatelessWidget {
@@ -165,6 +166,9 @@ class _SubjectTile extends StatelessWidget {
       ),
       child: ListTile(
         contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        onTap: () => Navigator.of(context).push(MaterialPageRoute(
+          builder: (_) => SubjectDetailScreen(subject: subject),
+        )),
         leading: CircleAvatar(
           backgroundColor: subject.color.withValues(alpha: 0.2),
           child: subject.icon != null

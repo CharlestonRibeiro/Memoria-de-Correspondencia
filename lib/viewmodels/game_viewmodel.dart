@@ -1,10 +1,12 @@
 import 'dart:async';
 import 'package:flutter/material.dart';
 import '../data/models/card_model.dart';
-import '../data/repositories/card_repository.dart';
+import '../data/repositories/pair_repository.dart';
+import '../data/repositories/subject_repository.dart';
 
 class GameViewModel extends ChangeNotifier {
-  final CardRepository _repository;
+  final PairRepository _pairRepo;
+  final SubjectRepository _subjectRepo;
 
   List<CardModel> cards = [];
   int moves = 0;
@@ -14,26 +16,63 @@ class GameViewModel extends ChangeNotifier {
   DateTime? _startTime;
   Duration elapsed = Duration.zero;
   Timer? _timer;
+  String? selectedSubjectId;
 
-  bool get isWon => matches == _repository.pairCount;
+  bool get isWon => cards.isNotEmpty && matches == cards.length ~/ 2;
+  bool get hasNoPairs => cards.isEmpty;
 
-  GameViewModel(this._repository) {
+  GameViewModel(this._pairRepo, this._subjectRepo) {
     _init();
   }
 
+  void startWithSubject(String? subjectId) {
+    selectedSubjectId = subjectId;
+    _init();
+  }
+
+  void restart() => _init();
+
   void _init() {
-    cards = _repository.buildShuffledDeck();
+    _timer?.cancel();
+
+    final pairs = selectedSubjectId != null
+        ? _pairRepo.bySubject(selectedSubjectId!)
+        : _pairRepo.pairs;
+
+    final colorMap = {
+      for (final s in _subjectRepo.subjects) s.id: s.color,
+    };
+
+    final deck = <CardModel>[];
+    for (var i = 0; i < pairs.length; i++) {
+      final p = pairs[i];
+      final color = colorMap[p.subjectId] ?? const Color(0xFF4F8EF7);
+      deck.add(CardModel(
+        id: i * 2,
+        pairId: i,
+        content: p.sideA,
+        imageFilename: p.imageFilenameA,
+        subjectColor: color,
+      ));
+      deck.add(CardModel(
+        id: i * 2 + 1,
+        pairId: i,
+        content: p.sideB,
+        imageFilename: p.imageFilenameB,
+        subjectColor: color,
+      ));
+    }
+    deck.shuffle();
+
+    cards = deck;
     moves = 0;
     matches = 0;
     isChecking = false;
     firstFlippedIndex = null;
     elapsed = Duration.zero;
     _startTime = null;
-    _timer?.cancel();
     notifyListeners();
   }
-
-  void restart() => _init();
 
   void flip(int index) {
     if (isChecking) return;

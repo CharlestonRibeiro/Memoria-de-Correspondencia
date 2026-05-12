@@ -1,10 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
-import 'data/repositories/card_repository.dart';
 import 'data/repositories/pair_repository.dart';
 import 'data/repositories/subject_repository.dart';
 import 'data/services/local_storage_service.dart';
 import 'viewmodels/game_viewmodel.dart';
+import 'viewmodels/pair_viewmodel.dart';
 import 'viewmodels/subject_viewmodel.dart';
 import 'ui/app_shell.dart';
 
@@ -43,11 +43,15 @@ class MemoryApp extends StatelessWidget {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        ChangeNotifierProvider(
-          create: (_) => GameViewModel(CardRepository()),
-        ),
+        Provider.value(value: storage),
         ChangeNotifierProvider(
           create: (_) => SubjectViewModel(subjectRepo, pairRepo),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => PairViewModel(pairRepo, subjectRepo, storage),
+        ),
+        ChangeNotifierProvider(
+          create: (_) => GameViewModel(pairRepo, subjectRepo),
         ),
       ],
       child: MaterialApp(

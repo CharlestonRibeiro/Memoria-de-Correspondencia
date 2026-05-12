@@ -24,12 +24,16 @@ class PairRepository {
     required String subjectId,
     required String sideA,
     required String sideB,
+    String? imageFilenameA,
+    String? imageFilenameB,
   }) async {
     final pair = PairModel(
       id: _uuid.v4(),
       subjectId: subjectId,
       sideA: sideA,
       sideB: sideB,
+      imageFilenameA: imageFilenameA,
+      imageFilenameB: imageFilenameB,
       createdAt: DateTime.now(),
     );
     _pairs.add(pair);

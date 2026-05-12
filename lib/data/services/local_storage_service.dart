@@ -1,19 +1,25 @@
 import 'dart:convert';
 import 'dart:io';
 import 'package:path_provider/path_provider.dart';
+import 'package:uuid/uuid.dart';
 
 class LocalStorageService {
   static const _dirName = 'memoria_correspondencia';
   static const _fileName = 'data.json';
   static const _version = 1;
 
+  late final Directory _appDir;
   late final File _dataFile;
+  late final Directory _imagesDir;
+  final _uuid = const Uuid();
 
   Future<void> init() async {
     final docDir = await getApplicationDocumentsDirectory();
-    final appDir = Directory('${docDir.path}/$_dirName');
-    if (!appDir.existsSync()) appDir.createSync(recursive: true);
-    _dataFile = File('${appDir.path}/$_fileName');
+    _appDir = Directory('${docDir.path}/$_dirName');
+    if (!_appDir.existsSync()) _appDir.createSync(recursive: true);
+    _dataFile = File('${_appDir.path}/$_fileName');
+    _imagesDir = Directory('${_appDir.path}/images');
+    if (!_imagesDir.existsSync()) _imagesDir.createSync();
   }
 
   Future<Map<String, dynamic>> read() async {
@@ -27,7 +33,24 @@ class LocalStorageService {
     _dataFile.writeAsStringSync(jsonEncode(data));
   }
 
-  // Exporta para um arquivo escolhido pelo usuário (caminho fornecido externamente).
+  // --- Imagens ---
+
+  String imagePath(String filename) => '${_imagesDir.path}/$filename';
+
+  Future<String> saveImage(String sourcePath) async {
+    final ext = sourcePath.contains('.') ? '.${sourcePath.split('.').last.toLowerCase()}' : '';
+    final filename = '${_uuid.v4()}$ext';
+    await File(sourcePath).copy(imagePath(filename));
+    return filename;
+  }
+
+  Future<void> deleteImage(String filename) async {
+    final file = File(imagePath(filename));
+    if (file.existsSync()) file.deleteSync();
+  }
+
+  // --- Export / Import ---
+
   Future<void> exportTo(String destinationPath) async {
     final data = await read();
     File(destinationPath).writeAsStringSync(
@@ -35,7 +58,6 @@ class LocalStorageService {
     );
   }
 
-  // Importa de um arquivo externo; merge=false substitui, merge=true mescla por ID.
   Future<void> importFrom(String sourcePath, {bool merge = false}) async {
     final raw = File(sourcePath).readAsStringSync();
     final incoming = jsonDecode(raw) as Map<String, dynamic>;
@@ -46,20 +68,10 @@ class LocalStorageService {
     }
 
     final current = await read();
-
-    final mergedSubjects = _mergeById(
-      current['subjects'] as List,
-      incoming['subjects'] as List,
-    );
-    final mergedPairs = _mergeById(
-      current['pairs'] as List,
-      incoming['pairs'] as List,
-    );
-
     await write({
       'version': _version,
-      'subjects': mergedSubjects,
-      'pairs': mergedPairs,
+      'subjects': _mergeById(current['subjects'] as List, incoming['subjects'] as List),
+      'pairs': _mergeById(current['pairs'] as List, incoming['pairs'] as List),
     });
   }
 
