@@ -43,18 +43,11 @@ Desenvolvido em **Flutter** para desktop, com foco em uso para concursos públic
 
 ### Persistência e portabilidade
 
-O app roda localmente no desktop e todos os dados criados pelo usuário (matérias, pares) são salvos automaticamente no dispositivo, em `Documentos/memoria_correspondencia/data.json`. Nenhuma conexão com internet é necessária.
+O app roda localmente no desktop. Nenhuma conexão com internet é necessária.
 
-Além do armazenamento local, o app oferece portabilidade total da base de dados:
-
-**Exportar**
-- O usuário pode exportar toda a base — matérias e pares — a qualquer momento para um arquivo `.json`
-- O arquivo exportado é legível, pode ser versionado, compartilhado ou usado como backup
-
-**Importar**
-- O app aceita um arquivo exportado anteriormente como fonte de dados externa
-- Útil para restaurar um backup, migrar entre computadores ou receber uma base pronta de outra pessoa
-- Ao importar, o usuário escolhe entre **substituir** a base atual ou **mesclar** com o que já existe localmente
+- [x] Armazenamento local automático em `Documentos/memoria_correspondencia/data.json`
+- [ ] Exportar toda a base (matérias e pares) para um arquivo `.json` via interface
+- [ ] Importar arquivo `.json` externo — escolher entre **substituir** a base atual ou **mesclar** com o que já existe localmente
 
 ---
 
